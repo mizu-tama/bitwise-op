@@ -8,9 +8,9 @@ def generate_and_mask_grid(
     input_path: Path,
     output_path: Path,
     tile_width: int = 256,
-    gap: int = 0,
-    bg_color: tuple[int, int, int] = (0, 0, 0),
-    reverse: bool = False,
+    gap: int = 25,
+    bg_color: tuple[int, int, int] = (255, 255, 255),
+    asc: bool = False,
 ) -> None:
     """
     入力画像に対して 0〜255 のANDマスクを適用し、16x16のグリッド画像を生成する。
@@ -28,17 +28,17 @@ def generate_and_mask_grid(
 
     # 16x16グリッド用のキャンバスを作成
     cols, rows = 16, 16
-    canvas_w = cols * tile_width + (cols - 1) * gap
-    canvas_h = rows * tile_height + (rows - 1) * gap
+    canvas_w = cols * tile_width + (cols + 1) * gap
+    canvas_h = rows * tile_height + (rows + 1) * gap
     canvas = np.full((canvas_h, canvas_w, 3), bg_color, dtype=np.uint8)
 
-    # マスク値の順序（0→255 または 255→0）
-    masks = range(255, -1, -1) if reverse else range(256)
+    # マスク値の順序（デフォルト: 255→0、--asc時: 0→255）
+    masks = range(256) if asc else range(255, -1, -1)
 
     for idx, mask in enumerate(masks):
         r, c = divmod(idx, cols)
-        y = r * (tile_height + gap)
-        x = c * (tile_width + gap)
+        y = gap + r * (tile_height + gap)
+        x = gap + c * (tile_width + gap)
 
         # RGB各チャンネルに対して8ビットAND演算を適用
         masked_arr = base_arr & np.uint8(mask)
@@ -76,13 +76,13 @@ def parse_args() -> argparse.Namespace:
         "-g",
         "--gap",
         type=int,
-        default=0,
-        help="タイル間の余白(px) (デフォルト: 0)",
+        default=25,
+        help="タイル間の余白(px) (デフォルト: 25)",
     )
     parser.add_argument(
-        "--reverse",
+        "--asc",
         action="store_true",
-        help="255 (11111111) から 0 (00000000) の降順で並べる",
+        help="0 (00000000) から 255 (11111111) の昇順で並べる",
     )
     return parser.parse_args()
 
@@ -94,5 +94,5 @@ if __name__ == "__main__":
         output_path=args.output,
         tile_width=args.tile_width,
         gap=args.gap,
-        reverse=args.reverse,
+        asc=args.asc,
     )
