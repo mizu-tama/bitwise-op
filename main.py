@@ -120,8 +120,8 @@ def parse_args() -> argparse.Namespace:
         "-o",
         "--output",
         type=Path,
-        default=Path("output.bmp"),
-        help="出力画像パス (デフォルト: output.bmp)",
+        default=None,
+        help="出力画像パス (デフォルト: ./result/and_<入力ファイル名>.bmp)",
     )
     parser.add_argument(
         "-w",
@@ -154,9 +154,10 @@ def parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
     args = parse_args()
+    output_path = args.output or Path("result") / f"and_{args.input.stem}.bmp"
     generate_and_mask_grid(
         input_path=args.input,
-        output_path=args.output,
+        output_path=output_path,
         tile_width=args.tile_width,
         gap=args.gap,
         asc=args.asc,
